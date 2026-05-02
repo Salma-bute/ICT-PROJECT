@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Traffic & Parking — UAE Smart Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#0a1628;--deep-blue:#1a3a6e;--mid-blue:#2563a8;--sky:#60a5d4;--cream:#f8f6f1;--white:#ffffff;--gold:#c9a84c;--text:#1e2d3d;--text-light:#6b7f94;--red:#dc2626;--yellow:#d97706;--green:#16a34a;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);}
+  nav{position:fixed;top:0;width:100%;z-index:1000;background:rgba(10,22,40,0.95);backdrop-filter:blur(12px);padding:0 40px;display:flex;align-items:center;justify-content:space-between;height:70px;border-bottom:1px solid rgba(96,165,212,0.2);}
+  .nav-logo{font-family:'Playfair Display',serif;font-size:1.4rem;color:#fff;}.nav-logo span{color:var(--gold);}
+  .nav-links{display:flex;gap:6px;flex-wrap:wrap;}
+  .nav-links a{color:rgba(255,255,255,0.8);text-decoration:none;font-size:0.82rem;font-weight:500;padding:8px 12px;border-radius:8px;transition:all 0.2s;}
+  .nav-links a:hover,.nav-links a.active{background:var(--mid-blue);color:#fff;}
+
+  .hero{background:linear-gradient(135deg,#0a0f1e,#0e2044,#162d5e);padding:140px 40px 80px;text-align:center;position:relative;overflow:hidden;}
+  .hero::before{content:'';position:absolute;inset:0;background:url('https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=1200&q=80') center/cover;opacity:0.15;}
+  .hero .badge{display:inline-block;background:rgba(96,165,212,0.2);border:1px solid rgba(96,165,212,0.4);border-radius:30px;padding:8px 20px;font-size:0.78rem;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--sky);margin-bottom:24px;position:relative;}
+  .hero h1{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,3.8rem);color:#fff;line-height:1.15;position:relative;}
+  .hero h1 em{color:var(--sky);font-style:italic;}
+  .hero p{color:rgba(255,255,255,0.7);font-size:1.05rem;margin-top:16px;position:relative;}
+
+  .content{max-width:1100px;margin:0 auto;padding:80px 40px;}
+  .section-label{font-size:0.75rem;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--mid-blue);margin-bottom:12px;}
+  .section-title{font-family:'Playfair Display',serif;font-size:2.2rem;color:var(--navy);margin-bottom:14px;}
+
+  /* LIVE DASHBOARD */
+  .dashboard{background:var(--navy);border-radius:24px;padding:40px;margin-bottom:60px;color:#fff;}
+  .dashboard h2{font-family:'Playfair Display',serif;font-size:1.8rem;margin-bottom:28px;}
+  .roads-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:28px;}
+  .road-card{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:20px;}
+  .road-name{font-size:0.85rem;font-weight:600;opacity:0.75;margin-bottom:10px;}
+  .road-status{font-size:1.1rem;font-weight:700;display:flex;align-items:center;gap:8px;}
+  .dot{width:10px;height:10px;border-radius:50%;display:inline-block;}
+  .dot.red{background:#f87171;box-shadow:0 0 8px #f87171;}
+  .dot.yellow{background:#fbbf24;box-shadow:0 0 8px #fbbf24;}
+  .dot.green{background:#4ade80;box-shadow:0 0 8px #4ade80;}
+  .road-time{font-size:0.78rem;opacity:0.55;margin-top:4px;}
+
+  .parking-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
+  .park-card{background:rgba(255,255,255,0.06);border-radius:14px;padding:18px;text-align:center;border:1px solid rgba(255,255,255,0.08);}
+  .park-pct{font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;}
+  .park-pct.full{color:#f87171;}
+  .park-pct.busy{color:#fbbf24;}
+  .park-pct.avail{color:#4ade80;}
+  .park-name{font-size:0.78rem;opacity:0.6;margin-top:4px;}
+  .park-spots{font-size:0.8rem;margin-top:6px;}
+
+  .features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-bottom:60px;}
+  .feat{background:var(--white);border-radius:18px;padding:28px;border:1px solid rgba(10,22,40,0.08);transition:all 0.3s;}
+  .feat:hover{transform:translateY(-5px);box-shadow:0 12px 40px rgba(10,22,40,0.12);border-color:var(--sky);}
+  .feat-icon{font-size:2rem;margin-bottom:14px;}
+  .feat h3{font-size:1rem;font-weight:700;color:var(--navy);margin-bottom:8px;}
+  .feat p{color:var(--text-light);font-size:0.85rem;line-height:1.6;}
+
+  footer{background:var(--navy);border-top:1px solid rgba(255,255,255,0.08);padding:40px;text-align:center;color:rgba(255,255,255,0.4);font-size:0.85rem;}
+  footer a{color:var(--sky);text-decoration:none;}
+  @media(max-width:768px){.roads-grid,.parking-row,.features-grid{grid-template-columns:1fr 1fr;}.nav-links{display:none;}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-logo">UAE <span>Smart</span> Hub</div>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="food-waste.html">🥗 Food Waste</a>
+    <a href="tourism.html">🏙️ Tourism</a>
+    <a href="cybersecurity.html">🔐 Cyber Safety</a>
+    <a href="database.html">🗄️ School DB</a>
+    <a href="traffic.html" class="active">🚗 Traffic AI</a>
+    <a href="recycling.html">♻️ Recycling</a>
+    <a href="culture.html">🎮 Culture</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="badge">🚗 Smart City AI</div>
+  <h1>AI Traffic & Parking<br>in <em>Dubai & Sharjah</em></h1>
+  <p>Real-time machine learning predictions to ease congestion and find parking instantly</p>
+</div>
+
+<div class="content">
+  <div class="section-label">Live Traffic Intelligence</div>
+  <h2 class="section-title" style="margin-bottom:30px;">Real-Time Road Dashboard</h2>
+
+  <div class="dashboard">
+    <h2>🗺️ Dubai & Sharjah Live Traffic</h2>
+    <div class="roads-grid">
+      <div class="road-card"><div class="road-name">Sheikh Zayed Road (E11)</div><div class="road-status"><span class="dot red"></span>Heavy Congestion</div><div class="road-time">Delay: +22 mins · AI rerouting active</div></div>
+      <div class="road-card"><div class="road-name">Al Khail Road (E44)</div><div class="road-status"><span class="dot yellow"></span>Moderate Traffic</div><div class="road-time">Delay: +8 mins · Alternate suggested</div></div>
+      <div class="road-card"><div class="road-name">Emirates Road (E611)</div><div class="road-status"><span class="dot green"></span>Clear & Fast</div><div class="road-time">No delay · AI recommends this route</div></div>
+      <div class="road-card"><div class="road-name">Sharjah–Dubai Border</div><div class="road-status"><span class="dot red"></span>Standstill</div><div class="road-time">Delay: +35 mins · Peak hour</div></div>
+      <div class="road-card"><div class="road-name">Dubai–Abu Dhabi (E11)</div><div class="road-status"><span class="dot yellow"></span>Slow Moving</div><div class="road-time">Delay: +12 mins</div></div>
+      <div class="road-card"><div class="road-name">Al Ittihad Road</div><div class="road-status"><span class="dot green"></span>Flowing Well</div><div class="road-time">No significant delay</div></div>
+    </div>
+    <div style="font-size:0.78rem;opacity:0.5;margin-bottom:20px;">🅿️ Parking Availability — Major Locations</div>
+    <div class="parking-row">
+      <div class="park-card"><div class="park-pct full">97%</div><div class="park-name">Dubai Mall P1</div><div class="park-spots" style="color:#f87171;">12 spots left</div></div>
+      <div class="park-card"><div class="park-pct busy">68%</div><div class="park-name">Mall of Emirates</div><div class="park-spots" style="color:#fbbf24;">410 spots</div></div>
+      <div class="park-card"><div class="park-pct avail">34%</div><div class="park-name">City Walk Dubai</div><div class="park-spots" style="color:#4ade80;">890 spots</div></div>
+      <div class="park-card"><div class="park-pct avail">22%</div><div class="park-name">JBR Beach Parking</div><div class="park-spots" style="color:#4ade80;">1,200 spots</div></div>
+    </div>
+  </div>
+
+  <div class="section-label">AI Features</div>
+  <h2 class="section-title" style="margin-bottom:30px;">How the AI Works</h2>
+  <div class="features-grid">
+    <div class="feat"><div class="feat-icon">🤖</div><h3>Predictive ML Model</h3><p>Trained on 5 years of Dubai RTA and Sharjah traffic data to predict congestion 30 minutes ahead.</p></div>
+    <div class="feat"><div class="feat-icon">📡</div><h3>IoT Sensor Network</h3><p>300+ smart sensors across major roads feed real-time speed, volume, and incident data into our system.</p></div>
+    <div class="feat"><div class="feat-icon">🗺️</div><h3>Dynamic Rerouting</h3><p>AI automatically suggests alternate routes via SMS/app notifications to reduce overall network load.</p></div>
+    <div class="feat"><div class="feat-icon">🅿️</div><h3>Smart Parking Prediction</h3><p>Predicts parking availability at your destination 15 minutes before arrival using historical patterns.</p></div>
+    <div class="feat"><div class="feat-icon">🚨</div><h3>Incident Detection</h3><p>Computer vision cameras detect accidents and roadblocks within seconds, triggering instant alerts.</p></div>
+    <div class="feat"><div class="feat-icon">📊</div><h3>City Analytics</h3><p>Dashboards for RTA and municipality teams to plan infrastructure and optimize traffic light timing.</p></div>
+  </div>
+</div>
+
+<footer>
+  <p>🚗 AI Traffic & Parking — <a href="index.html">← Back to Hub</a> | Powering Dubai Smart City Vision</p>
+</footer>
+
+<script>
+// Animate the numbers slightly to simulate live data
+setInterval(()=>{
+  document.querySelectorAll('.park-pct').forEach(el=>{
+    const base=parseInt(el.textContent);
+    const delta=Math.floor(Math.random()*3)-1;
+    const newVal=Math.max(5,Math.min(99,base+delta));
+    el.textContent=newVal+'%';
+  });
+},4000);
+</script>
+</body>
+</html>

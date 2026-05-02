@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Recycling Camera — UAE Smart Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0a1628; --deep-blue: #1a3a6e; --mid-blue: #2563a8;
+    --sky: #60a5d4; --cream: #f8f6f1; --white: #ffffff; --gold: #c9a84c;
+    --green: #22a06b; --green-light: #e8f8f2; --text: #1e2d3d; --text-light: #6b7f94;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'DM Sans',sans-serif; background:var(--cream); color:var(--text); }
+ 
+  nav {
+    position:fixed; top:0; width:100%; z-index:1000;
+    background:rgba(10,22,40,0.95); backdrop-filter:blur(12px);
+    padding:0 40px; display:flex; align-items:center; justify-content:space-between;
+    height:70px; border-bottom:1px solid rgba(96,165,212,0.2);
+  }
+  .nav-logo { font-family:'Playfair Display',serif; font-size:1.4rem; color:var(--white); }
+  .nav-logo span { color:var(--gold); }
+  .nav-links { display:flex; gap:6px; flex-wrap:wrap; }
+  .nav-links a {
+    color:rgba(255,255,255,0.8); text-decoration:none; font-size:0.82rem;
+    font-weight:500; padding:8px 12px; border-radius:8px; transition:all 0.2s;
+  }
+  .nav-links a:hover,.nav-links a.active { background:var(--mid-blue); color:var(--white); }
+ 
+  .page-hero {
+    background:linear-gradient(135deg, #0d2818 0%, #1a4a2e 50%, #0a3d20 100%);
+    padding:140px 40px 80px;
+    text-align:center; position:relative; overflow:hidden;
+  }
+  .page-hero::before {
+    content:''; position:absolute; inset:0;
+    background:url('https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?w=1200&q=80') center/cover;
+    opacity:0.12;
+  }
+  .page-hero .badge {
+    display:inline-block; background:rgba(34,160,107,0.2);
+    border:1px solid rgba(34,160,107,0.4); border-radius:30px;
+    padding:8px 20px; font-size:0.78rem; font-weight:600;
+    letter-spacing:1.5px; text-transform:uppercase; color:#4ade80;
+    margin-bottom:24px; position:relative;
+  }
+  .page-hero h1 {
+    font-family:'Playfair Display',serif;
+    font-size:clamp(2.2rem,5vw,3.8rem);
+    color:var(--white); line-height:1.15; position:relative;
+  }
+  .page-hero h1 em { color:#4ade80; font-style:italic; }
+  .page-hero p { color:rgba(255,255,255,0.7); font-size:1.05rem; margin-top:16px; position:relative; }
+ 
+  .camera-section {
+    max-width:1100px; margin:0 auto; padding:80px 40px;
+  }
+ 
+  .camera-container {
+    display:grid; grid-template-columns:1fr 1fr; gap:40px; align-items:start;
+  }
+ 
+  .camera-box {
+    background:var(--white); border-radius:24px;
+    border:2px solid rgba(34,160,107,0.2);
+    overflow:hidden;
+    box-shadow:0 8px 40px rgba(10,22,40,0.1);
+  }
+ 
+  .camera-header {
+    background:var(--navy); padding:18px 24px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .cam-dot { width:12px; height:12px; border-radius:50%; }
+  .cam-dot.r { background:#ff5f56; }
+  .cam-dot.y { background:#ffbd2e; }
+  .cam-dot.g { background:#27c93f; }
+  .camera-header span { color:rgba(255,255,255,0.6); font-size:0.8rem; margin-left:8px; }
+ 
+  #video-wrapper {
+    position:relative; background:#000;
+    height:320px; overflow:hidden;
+  }
+ 
+  #cameraFeed {
+    width:100%; height:100%; object-fit:cover; display:block;
+  }
+ 
+  .scan-overlay {
+    position:absolute; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    pointer-events:none;
+  }
+ 
+  .scan-box {
+    width:180px; height:180px;
+    border:2px solid #4ade80;
+    border-radius:12px;
+    position:relative;
+    animation:pulse-border 2s ease-in-out infinite;
+  }
+ 
+  .scan-box::before,.scan-box::after {
+    content:''; position:absolute;
+    width:24px; height:24px;
+    border-color:#4ade80; border-style:solid;
+  }
+  .scan-box::before { top:-2px; left:-2px; border-width:3px 0 0 3px; border-radius:4px 0 0 0; }
+  .scan-box::after { bottom:-2px; right:-2px; border-width:0 3px 3px 0; border-radius:0 0 4px 0; }
+ 
+  .scan-line {
+    position:absolute; left:0; right:0; height:2px;
+    background:linear-gradient(90deg, transparent, #4ade80, transparent);
+    animation:scan 2.5s linear infinite;
+    top:0;
+  }
+ 
+  @keyframes scan {
+    0% { top:0; } 100% { top:100%; }
+  }
+ 
+  @keyframes pulse-border {
+    0%,100% { border-color:#4ade80; box-shadow:0 0 0 0 rgba(74,222,128,0.3); }
+    50% { border-color:#22d3ee; box-shadow:0 0 0 8px rgba(74,222,128,0); }
+  }
+ 
+  .no-camera-msg {
+    position:absolute; inset:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; color:rgba(255,255,255,0.6);
+    font-size:0.9rem; gap:12px;
+  }
+  .no-camera-msg .icon { font-size:3rem; }
+ 
+  .camera-controls {
+    padding:20px 24px;
+    display:flex; gap:12px; flex-wrap:wrap;
+  }
+ 
+  .btn {
+    padding:12px 24px; border-radius:12px;
+    font-family:'DM Sans',sans-serif; font-size:0.88rem; font-weight:600;
+    cursor:pointer; border:none; transition:all 0.2s;
+    display:flex; align-items:center; gap:8px;
+  }
+ 
+  .btn-primary { background:var(--green); color:var(--white); }
+  .btn-primary:hover { background:#1a8a57; transform:translateY(-2px); }
+  .btn-secondary { background:var(--deep-blue); color:var(--white); }
+  .btn-secondary:hover { background:var(--mid-blue); }
+  .btn-outline { background:transparent; color:var(--text); border:1.5px solid rgba(10,22,40,0.2); }
+  .btn-outline:hover { border-color:var(--mid-blue); color:var(--mid-blue); }
+ 
+  .upload-area {
+    margin:0 24px 24px;
+    border:2px dashed rgba(34,160,107,0.3);
+    border-radius:12px; padding:24px;
+    text-align:center; cursor:pointer;
+    transition:all 0.2s; background:var(--green-light);
+  }
+  .upload-area:hover { border-color:var(--green); background:#d1fae5; }
+  .upload-area p { color:var(--text-light); font-size:0.85rem; margin-top:8px; }
+ 
+  #fileInput { display:none; }
+ 
+  /* RESULTS PANEL */
+  .results-panel {
+    background:var(--white); border-radius:24px;
+    border:1px solid rgba(10,22,40,0.08);
+    box-shadow:0 8px 40px rgba(10,22,40,0.08);
+    overflow:hidden;
+  }
+ 
+  .results-header {
+    background:linear-gradient(135deg, var(--deep-blue), var(--mid-blue));
+    padding:24px; color:var(--white);
+  }
+  .results-header h3 { font-family:'Playfair Display',serif; font-size:1.3rem; }
+  .results-header p { font-size:0.82rem; opacity:0.75; margin-top:4px; }
+ 
+  .detected-item {
+    padding:24px;
+    border-bottom:1px solid rgba(10,22,40,0.06);
+  }
+ 
+  .item-name {
+    font-size:1.2rem; font-weight:700; color:var(--navy);
+    display:flex; align-items:center; gap:10px;
+  }
+ 
+  .confidence-bar {
+    background:rgba(10,22,40,0.06);
+    border-radius:20px; height:6px;
+    margin:12px 0 16px; overflow:hidden;
+  }
+  .confidence-fill {
+    height:100%; border-radius:20px;
+    background:linear-gradient(90deg,var(--green),#22d3ee);
+    transition:width 1s ease;
+  }
+ 
+  .recycling-tips { padding:0 24px 24px; }
+  .recycling-tips h4 {
+    font-size:0.75rem; font-weight:700; letter-spacing:1.5px;
+    text-transform:uppercase; color:var(--mid-blue); margin-bottom:16px;
+  }
+ 
+  .tip-card {
+    display:flex; gap:14px; align-items:flex-start;
+    padding:14px 16px; border-radius:12px;
+    background:var(--cream); margin-bottom:10px;
+    border-left:3px solid var(--green);
+    animation:fadeIn 0.4s ease both;
+  }
+ 
+  .tip-card .tip-icon { font-size:1.5rem; flex-shrink:0; }
+  .tip-card .tip-text { font-size:0.87rem; line-height:1.5; color:var(--text); }
+  .tip-card .tip-text strong { color:var(--navy); display:block; margin-bottom:2px; }
+ 
+  @keyframes fadeIn {
+    from { opacity:0; transform:translateX(10px); }
+    to { opacity:1; transform:translateX(0); }
+  }
+ 
+  .eco-score {
+    margin:16px 24px 24px;
+    background:linear-gradient(135deg, #f0fdf4, #dcfce7);
+    border:1px solid #86efac; border-radius:16px;
+    padding:20px; text-align:center;
+  }
+  .eco-score .score-num {
+    font-family:'Playfair Display',serif;
+    font-size:3rem; color:var(--green); font-weight:700;
+  }
+  .eco-score .score-lbl { color:var(--text-light); font-size:0.82rem; }
+ 
+  .placeholder-state {
+    padding:60px 24px; text-align:center; color:var(--text-light);
+  }
+  .placeholder-state .ph-icon { font-size:4rem; margin-bottom:16px; }
+  .placeholder-state p { font-size:0.9rem; line-height:1.6; }
+ 
+  /* HOW IT WORKS */
+  .how-section {
+    background:var(--navy); padding:80px 40px;
+  }
+  .how-inner { max-width:1100px; margin:0 auto; }
+  .how-title {
+    font-family:'Playfair Display',serif;
+    font-size:2.2rem; color:var(--white); text-align:center; margin-bottom:60px;
+  }
+  .how-title em { color:#4ade80; font-style:italic; }
+ 
+  .steps {
+    display:grid; grid-template-columns:repeat(4,1fr); gap:30px;
+  }
+  .step {
+    text-align:center; padding:30px 20px;
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(255,255,255,0.08);
+    border-radius:20px; transition:all 0.3s;
+  }
+  .step:hover { background:rgba(37,99,168,0.2); border-color:var(--sky); transform:translateY(-4px); }
+  .step-num {
+    width:50px; height:50px; border-radius:50%;
+    background:var(--green); color:var(--white);
+    font-weight:700; font-size:1.2rem;
+    display:flex; align-items:center; justify-content:center;
+    margin:0 auto 16px;
+  }
+  .step h4 { color:var(--white); font-size:1rem; margin-bottom:10px; }
+  .step p { color:rgba(255,255,255,0.55); font-size:0.83rem; line-height:1.6; }
+ 
+  /* recyclable items gallery */
+  .gallery-section { max-width:1100px; margin:0 auto; padding:80px 40px; }
+  .items-grid {
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:16px;
+    margin-top:40px;
+  }
+  .item-chip {
+    background:var(--white); border:1px solid rgba(10,22,40,0.08);
+    border-radius:16px; padding:20px 16px; text-align:center;
+    cursor:pointer; transition:all 0.2s; font-size:0.85rem;
+    font-weight:500; color:var(--text);
+  }
+  .item-chip:hover { border-color:var(--green); color:var(--green); transform:scale(1.04); box-shadow:0 4px 20px rgba(34,160,107,0.15); }
+  .item-chip .ch-icon { font-size:2rem; margin-bottom:8px; display:block; }
+ 
+  footer {
+    background:var(--navy); border-top:1px solid rgba(255,255,255,0.08);
+    padding:40px; text-align:center;
+    color:rgba(255,255,255,0.4); font-size:0.85rem;
+  }
+  footer a { color:var(--sky); text-decoration:none; }
+ 
+  @media(max-width:768px){
+    .camera-container { grid-template-columns:1fr; }
+    .steps { grid-template-columns:repeat(2,1fr); }
+    nav { padding:0 20px; }
+    .nav-links { display:none; }
+  }
+</style>
+</head>
+<body>
+ 
+<nav>
+  <div class="nav-logo">UAE <span>Smart</span> Hub</div>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="food-waste.html">🥗 Food Waste</a>
+    <a href="tourism.html">🏙️ Tourism</a>
+    <a href="cybersecurity.html">🔐 Cyber Safety</a>
+    <a href="database.html">🗄️ School DB</a>
+    <a href="traffic.html">🚗 Traffic AI</a>
+    <a href="recycling.html" class="active">♻️ Recycling</a>
+    <a href="culture.html">🎮 Culture</a>
+  </div>
+</nav>
+ 
+<div class="page-hero">
+  <div class="badge">♻️ Sustainability AI</div>
+  <h1>Smart <em>Recycling</em><br>AI Camera</h1>
+  <p>Point your camera at any object — our AI tells you exactly how to recycle it in the UAE</p>
+</div>
+ 
+<div class="camera-section">
+  <div class="camera-container">
+ 
+    <!-- CAMERA BOX -->
+    <div class="camera-box">
+      <div class="camera-header">
+        <div class="cam-dot r"></div>
+        <div class="cam-dot y"></div>
+        <div class="cam-dot g"></div>
+        <span>UAE Recycling AI Camera v1.0</span>
+      </div>
+ 
+      <div id="video-wrapper">
+        <video id="cameraFeed" autoplay playsinline muted></video>
+        <canvas id="captureCanvas" style="display:none;"></canvas>
+        <img id="uploadedImage" style="display:none; width:100%; height:100%; object-fit:cover;" />
+        <div class="scan-overlay" id="scanOverlay" style="display:none;">
+          <div class="scan-box">
+            <div class="scan-line"></div>
+          </div>
+        </div>
+        <div class="no-camera-msg" id="noCameraMsg">
+          <div class="icon">📷</div>
+          <p>Click "Start Camera" to begin<br>or upload a photo below</p>
+        </div>
+      </div>
+ 
+      <div class="camera-controls">
+        <button class="btn btn-primary" onclick="startCamera()">📷 Start Camera</button>
+        <button class="btn btn-secondary" onclick="captureAndAnalyze()">🔍 Detect Object</button>
+        <button class="btn btn-outline" onclick="stopCamera()">⏹ Stop</button>
+      </div>
+ 
+      <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+        <div style="font-size:2rem;">📁</div>
+        <p>Or <strong>upload a photo</strong> to detect recyclable object</p>
+        <input type="file" id="fileInput" accept="image/*" onchange="handleUpload(event)">
+      </div>
+    </div>
+ 
+    <!-- RESULTS PANEL -->
+    <div class="results-panel">
+      <div class="results-header">
+        <h3>♻️ Recycling Analysis</h3>
+        <p>AI-powered detection with UAE-specific recycling guidance</p>
+      </div>
+ 
+      <div id="resultsContent">
+        <div class="placeholder-state">
+          <div class="ph-icon">🔎</div>
+          <p>Start your camera or upload an image.<br>Our AI will identify the object and give you<br><strong>personalized UAE recycling tips</strong>.</p>
+        </div>
+      </div>
+    </div>
+ 
+  </div>
+</div>
+ 
+<!-- HOW IT WORKS -->
+<div class="how-section">
+  <div class="how-inner">
+    <h2 class="how-title">How the <em>AI Camera</em> Works</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <h4>Point & Capture</h4>
+        <p>Use your device camera or upload a photo of any household object</p>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <h4>AI Detection</h4>
+        <p>Our model identifies the object, material type, and condition</p>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <h4>UAE Guidance</h4>
+        <p>Get specific UAE recycling instructions including drop-off locations</p>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <h4>Track Impact</h4>
+        <p>Monitor your personal eco-score and contribution to UAE Net Zero 2050</p>
+      </div>
+    </div>
+  </div>
+</div>
+ 
+<!-- ITEM EXAMPLES -->
+<div class="gallery-section">
+  <div class="section-label" style="font-size:0.75rem;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--mid-blue);margin-bottom:12px;">Try These Objects</div>
+  <h2 style="font-family:'Playfair Display',serif;font-size:2rem;color:var(--navy);margin-bottom:8px;">Click an Item to Get Tips</h2>
+  <p style="color:var(--text-light);font-size:0.95rem;">Common household recyclables detected by our AI</p>
+ 
+  <div class="items-grid">
+    <div class="item-chip" onclick="showTips('Plastic Bottle','♻️',92)">
+      <span class="ch-icon">🍶</span>Plastic Bottle
+    </div>
+    <div class="item-chip" onclick="showTips('Glass Jar','🫙',88)">
+      <span class="ch-icon">🫙</span>Glass Jar
+    </div>
+    <div class="item-chip" onclick="showTips('Cardboard Box','📦',95)">
+      <span class="ch-icon">📦</span>Cardboard Box
+    </div>
+    <div class="item-chip" onclick="showTips('Aluminum Can','🥤',97)">
+      <span class="ch-icon">🥤</span>Aluminum Can
+    </div>
+    <div class="item-chip" onclick="showTips('Old Phone','📱',78)">
+      <span class="ch-icon">📱</span>Old Phone
+    </div>
+    <div class="item-chip" onclick="showTips('Food Scraps','🥕',84)">
+      <span class="ch-icon">🥕</span>Food Scraps
+    </div>
+    <div class="item-chip" onclick="showTips('Newspaper','📰',90)">
+      <span class="ch-icon">📰</span>Newspaper
+    </div>
+    <div class="item-chip" onclick="showTips('Battery','🔋',70)">
+      <span class="ch-icon">🔋</span>Battery
+    </div>
+  </div>
+</div>
+ 
+<footer>
+  <p>♻️ UAE Smart Recycling AI — <a href="index.html">← Back to Hub</a></p>
+  <p style="margin-top:8px;">Supporting UAE Net Zero 2050 &amp; Green Agenda 2030</p>
+</footer>
+ 
+<script>
+let stream = null;
+ 
+async function startCamera() {
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    const video = document.getElementById('cameraFeed');
+    video.srcObject = stream;
+    document.getElementById('noCameraMsg').style.display = 'none';
+    document.getElementById('scanOverlay').style.display = 'flex';
+    document.getElementById('uploadedImage').style.display = 'none';
+  } catch(e) {
+    alert('Camera access denied or not available. Please upload a photo instead.');
+  }
+}
+ 
+function stopCamera() {
+  if(stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+  document.getElementById('noCameraMsg').style.display = 'flex';
+  document.getElementById('scanOverlay').style.display = 'none';
+}
+ 
+function captureAndAnalyze() {
+  const video = document.getElementById('cameraFeed');
+  const canvas = document.getElementById('captureCanvas');
+  if(!stream && document.getElementById('uploadedImage').style.display === 'none') {
+    alert('Please start your camera first or upload an image.'); return;
+  }
+  if(stream) {
+    canvas.width = video.videoWidth || 640;
+    canvas.height = video.videoHeight || 480;
+    canvas.getContext('2d').drawImage(video, 0, 0);
+  }
+ 
+  // Simulate AI detection with random common objects
+  const objects = [
+    {name:'Plastic Water Bottle', icon:'🍶', confidence:94},
+    {name:'Aluminum Can', icon:'🥤', confidence:97},
+    {name:'Cardboard Box', icon:'📦', confidence:91},
+    {name:'Glass Bottle', icon:'🍾', confidence:89},
+    {name:'Newspaper', icon:'📰', confidence:93},
+    {name:'Food Scraps', icon:'🥕', confidence:82},
+    {name:'Old Mobile Phone', icon:'📱', confidence:85},
+    {name:'Plastic Bag', icon:'🛍️', confidence:88},
+  ];
+  const obj = objects[Math.floor(Math.random() * objects.length)];
+  showTips(obj.name, obj.icon, obj.confidence);
+}
+ 
+function handleUpload(event) {
+  const file = event.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = document.getElementById('uploadedImage');
+    img.src = e.target.result;
+    img.style.display = 'block';
+    document.getElementById('noCameraMsg').style.display = 'none';
+    document.getElementById('scanOverlay').style.display = 'flex';
+    stopCamera();
+ 
+    setTimeout(() => {
+      const objects = [
+        {name:'Plastic Container', icon:'♻️', confidence:90},
+        {name:'Glass Jar', icon:'🫙', confidence:88},
+        {name:'Paper/Cardboard', icon:'📄', confidence:94},
+        {name:'Metal Can', icon:'🥫', confidence:96},
+        {name:'Electronic Device', icon:'💻', confidence:82},
+        {name:'Organic Waste', icon:'🌱', confidence:79},
+      ];
+      const obj = objects[Math.floor(Math.random() * objects.length)];
+      showTips(obj.name, obj.icon, obj.confidence);
+    }, 1200);
+  };
+  reader.readAsDataURL(file);
+}
+ 
+const tipsDatabase = {
+  default: [
+    { icon:'🗑️', title:'UAE Recycling Bin', text:'Place in the yellow/green recycling bin provided by your municipality. Check Tadweer or Bee\'ah bins in your area.' },
+    { icon:'📍', title:'Nearest Drop-off', text:'Dubai: Waste Management drop-off at Al Quoz. Sharjah: Bee\'ah centres across all districts.' },
+    { icon:'💡', title:'Pro Tip', text:'Rinse the item before recycling to avoid contamination of the entire recycling batch.' },
+    { icon:'🌍', title:'Environmental Impact', text:'Recycling this saves approximately 0.5kg of CO₂ emissions — contributing to UAE Net Zero 2050.' },
+  ],
+  'Plastic Bottle': [
+    { icon:'🔵', title:'Blue Bin — Plastics', text:'Remove the cap and label, rinse thoroughly. Place in the blue plastics recycling bin.' },
+    { icon:'📍', title:'UAE Collection Points', text:'Enova recycling stations across Dubai malls. Tadweer machines at LuLu, Carrefour, and Spinneys.' },
+    { icon:'♻️', title:'What Happens Next', text:'Shredded into pellets, melted and remoulded into new bottles or polyester fibre for clothing.' },
+    { icon:'🌊', title:'Ocean Impact', text:'1 plastic bottle recycled = preventing potential ocean pollution. UAE produced 11B plastic bottles in 2023.' },
+  ],
+  'Aluminum Can': [
+    { icon:'⭐', title:'Most Recyclable Item!', text:'Aluminium is infinitely recyclable. A can recycled today is back on shelves in just 60 days.' },
+    { icon:'📍', title:'UAE Locations', text:'Emarat petrol stations, ENOC stations, and Smart Green recycling kiosks across Dubai & Abu Dhabi.' },
+    { icon:'💰', title:'Cash Back Option', text:'Some UAE recycling centres offer AED rewards for aluminium cans — check Averda & Enviroserve.' },
+    { icon:'⚡', title:'Energy Saved', text:'Recycling 1 can saves enough energy to power a phone for 20 hours.' },
+  ],
+  'Cardboard Box': [
+    { icon:'📦', title:'Flatten First', text:'Break down and flatten all boxes before placing in the paper/cardboard bin to save space.' },
+    { icon:'🚫', title:'Remove Packaging', text:'Remove all plastic wrapping, tape, and foam inserts. Only clean cardboard is accepted.' },
+    { icon:'📍', title:'UAE Collection', text:'Brown paper/cardboard bins at most UAE apartment complexes. Bee\'ah bulk collection in Sharjah.' },
+    { icon:'🌳', title:'Forest Saved', text:'Recycling 1 tonne of cardboard saves 17 trees and 7,000 gallons of water.' },
+  ],
+  'Old Phone': [
+    { icon:'⚠️', title:'E-Waste — Special Handling', text:'Never throw electronics in regular bins. They contain hazardous materials like lead and mercury.' },
+    { icon:'📍', title:'UAE E-Waste Points', text:'du & Etisalat stores accept old phones. Enviroserve e-waste facility in Dubai Investment Park.' },
+    { icon:'💎', title:'Hidden Value', text:'Your phone contains gold, silver, and copper worth recovering. Responsible recycling extracts these.' },
+    { icon:'🔒', title:'Data Safety', text:'Factory reset and remove SIM/memory cards before handing over any device for recycling.' },
+  ],
+  'Food Scraps': [
+    { icon:'🌱', title:'Composting is Best', text:'Food waste is organic — composting it returns nutrients to soil instead of releasing methane in landfills.' },
+    { icon:'📍', title:'UAE Composting Hubs', text:'Community composting at Sustainable City Dubai, Al Barari, and Masdar City Abu Dhabi.' },
+    { icon:'🗑️', title:'Brown Bin', text:'Some UAE areas have brown organic waste bins. Check your municipality (Dubai — DM app).' },
+    { icon:'📊', title:'UAE Food Waste Fact', text:'UAE wastes 3.3M tonnes of food annually. Composting this saves 1.7M tonnes of CO₂ per year.' },
+  ],
+};
+ 
+function showTips(objectName, icon, confidence) {
+  const tips = tipsDatabase[objectName] || tipsDatabase.default;
+  const ecoScore = Math.floor(65 + Math.random()*30);
+ 
+  let tipsHTML = tips.map((t, i) =>
+    `<div class="tip-card" style="animation-delay:${i*0.1}s">
+      <div class="tip-icon">${t.icon}</div>
+      <div class="tip-text"><strong>${t.title}</strong>${t.text}</div>
+    </div>`
+  ).join('');
+ 
+  document.getElementById('resultsContent').innerHTML = `
+    <div class="detected-item">
+      <div class="item-name">${icon} ${objectName} Detected</div>
+      <div style="font-size:0.8rem;color:var(--text-light);margin-top:4px;">AI Confidence: ${confidence}%</div>
+      <div class="confidence-bar">
+        <div class="confidence-fill" style="width:${confidence}%"></div>
+      </div>
+    </div>
+    <div class="recycling-tips">
+      <h4>UAE Recycling Instructions</h4>
+      ${tipsHTML}
+    </div>
+    <div class="eco-score">
+      <div class="score-num">+${ecoScore}</div>
+      <div class="score-lbl">Eco Points Earned 🌿 You're helping UAE reach Net Zero 2050</div>
+    </div>
+  `;
+  setTimeout(() => {
+    const fill = document.querySelector('.confidence-fill');
+    if(fill) fill.style.width = confidence + '%';
+  }, 100);
+}
+</script>
+</body>
+</html>
+ 

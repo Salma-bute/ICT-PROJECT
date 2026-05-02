@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UAE Culture Game — UAE Smart Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#0a1628;--deep-blue:#1a3a6e;--mid-blue:#2563a8;--sky:#60a5d4;--cream:#f8f6f1;--white:#ffffff;--gold:#c9a84c;--gold2:#f59e0b;--text:#1e2d3d;--text-light:#6b7f94;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);}
+  nav{position:fixed;top:0;width:100%;z-index:1000;background:rgba(10,22,40,0.95);backdrop-filter:blur(12px);padding:0 40px;display:flex;align-items:center;justify-content:space-between;height:70px;border-bottom:1px solid rgba(96,165,212,0.2);}
+  .nav-logo{font-family:'Playfair Display',serif;font-size:1.4rem;color:#fff;}.nav-logo span{color:var(--gold);}
+  .nav-links{display:flex;gap:6px;flex-wrap:wrap;}
+  .nav-links a{color:rgba(255,255,255,0.8);text-decoration:none;font-size:0.82rem;font-weight:500;padding:8px 12px;border-radius:8px;transition:all 0.2s;}
+  .nav-links a:hover,.nav-links a.active{background:var(--mid-blue);color:#fff;}
+
+  .hero{background:linear-gradient(135deg,#1a0e00,#4a2800,#2d1a00);padding:140px 40px 80px;text-align:center;position:relative;overflow:hidden;}
+  .hero::before{content:'';position:absolute;inset:0;background:url('https://images.unsplash.com/photo-1513584684374-8bab748fbf90?w=1200&q=80') center/cover;opacity:0.15;}
+  .hero .badge{display:inline-block;background:rgba(201,168,76,0.2);border:1px solid rgba(201,168,76,0.4);border-radius:30px;padding:8px 20px;font-size:0.78rem;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:24px;position:relative;}
+  .hero h1{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,3.8rem);color:#fff;line-height:1.15;position:relative;}
+  .hero h1 em{color:var(--gold);font-style:italic;}
+  .hero p{color:rgba(255,255,255,0.7);font-size:1.05rem;margin-top:16px;position:relative;}
+
+  .content{max-width:1100px;margin:0 auto;padding:80px 40px;}
+  .section-label{font-size:0.75rem;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--mid-blue);margin-bottom:12px;}
+  .section-title{font-family:'Playfair Display',serif;font-size:2.2rem;color:var(--navy);margin-bottom:14px;}
+
+  /* GAME UI */
+  .game-box{background:var(--navy);border-radius:24px;overflow:hidden;margin-bottom:60px;box-shadow:0 20px 60px rgba(10,22,40,0.3);}
+  .game-header{background:linear-gradient(135deg,#2d1a00,#4a2800);padding:24px 32px;display:flex;align-items:center;justify-content:space-between;}
+  .game-title{font-family:'Playfair Display',serif;color:var(--gold);font-size:1.3rem;}
+  .game-stats{display:flex;gap:24px;}
+  .g-stat{text-align:center;}
+  .g-stat .num{color:var(--gold);font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;}
+  .g-stat .lbl{color:rgba(255,255,255,0.5);font-size:0.72rem;}
+
+  .game-area{padding:40px;text-align:center;}
+  .question-card{background:rgba(255,255,255,0.06);border:1px solid rgba(201,168,76,0.2);border-radius:20px;padding:36px;margin-bottom:28px;}
+  .q-cat{color:var(--gold);font-size:0.75rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:16px;}
+  .q-text{color:#fff;font-size:1.2rem;font-weight:600;line-height:1.5;}
+  .q-image{width:100%;max-height:180px;object-fit:cover;border-radius:12px;margin-bottom:16px;opacity:0.8;}
+
+  .options-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:28px;}
+  .opt-btn{background:rgba(255,255,255,0.07);border:1.5px solid rgba(255,255,255,0.12);border-radius:14px;padding:16px 20px;color:#fff;font-family:'DM Sans',sans-serif;font-size:0.92rem;font-weight:500;cursor:pointer;transition:all 0.2s;text-align:left;}
+  .opt-btn:hover{background:rgba(201,168,76,0.15);border-color:var(--gold);}
+  .opt-btn.correct{background:rgba(74,222,128,0.2);border-color:#4ade80;color:#4ade80;}
+  .opt-btn.wrong{background:rgba(248,113,113,0.2);border-color:#f87171;color:#f87171;}
+
+  .feedback{padding:16px 24px;border-radius:12px;margin-bottom:20px;font-size:0.92rem;font-weight:500;display:none;}
+  .feedback.show{display:block;}
+  .feedback.correct{background:rgba(74,222,128,0.15);color:#4ade80;border:1px solid rgba(74,222,128,0.3);}
+  .feedback.wrong{background:rgba(248,113,113,0.15);color:#f87171;border:1px solid rgba(248,113,113,0.3);}
+
+  .next-btn{background:var(--gold);color:var(--navy);border:none;border-radius:12px;padding:14px 36px;font-family:'DM Sans',sans-serif;font-size:0.95rem;font-weight:700;cursor:pointer;transition:all 0.2s;display:none;}
+  .next-btn:hover{background:#b8962e;transform:translateY(-2px);}
+  .next-btn.show{display:inline-block;}
+
+  /* culture cards */
+  .culture-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:24px;margin-bottom:60px;}
+  .culture-card{border-radius:20px;overflow:hidden;height:280px;position:relative;cursor:pointer;transition:transform 0.3s;}
+  .culture-card:hover{transform:scale(1.03);}
+  .culture-card img{width:100%;height:100%;object-fit:cover;transition:transform 0.5s;}
+  .culture-card:hover img{transform:scale(1.08);}
+  .culture-overlay{position:absolute;inset:0;background:linear-gradient(transparent 40%,rgba(10,22,40,0.88));display:flex;flex-direction:column;justify-content:flex-end;padding:20px;}
+  .culture-name{color:#fff;font-family:'Playfair Display',serif;font-size:1.2rem;}
+  .culture-desc{color:rgba(255,255,255,0.65);font-size:0.8rem;margin-top:4px;}
+
+  footer{background:var(--navy);border-top:1px solid rgba(255,255,255,0.08);padding:40px;text-align:center;color:rgba(255,255,255,0.4);font-size:0.85rem;}
+  footer a{color:var(--sky);text-decoration:none;}
+  @media(max-width:768px){.options-grid{grid-template-columns:1fr;}.nav-links{display:none;}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-logo">UAE <span>Smart</span> Hub</div>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="food-waste.html">🥗 Food Waste</a>
+    <a href="tourism.html">🏙️ Tourism</a>
+    <a href="cybersecurity.html">🔐 Cyber Safety</a>
+    <a href="database.html">🗄️ School DB</a>
+    <a href="traffic.html">🚗 Traffic AI</a>
+    <a href="recycling.html">♻️ Recycling</a>
+    <a href="culture.html" class="active">🎮 Culture</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="badge">🎮 Culture & Innovation</div>
+  <h1>Discover <em>Emirati</em><br>Culture & Heritage</h1>
+  <p>An interactive quiz game celebrating UAE traditions, landmarks, and innovation</p>
+</div>
+
+<div class="content">
+  <div class="section-label">Interactive Quiz Game</div>
+  <h2 class="section-title" style="margin-bottom:30px;">Test Your UAE Knowledge</h2>
+
+  <div class="game-box">
+    <div class="game-header">
+      <div class="game-title">🏆 UAE Culture Challenge</div>
+      <div class="game-stats">
+        <div class="g-stat"><div class="num" id="scoreDisplay">0</div><div class="lbl">Score</div></div>
+        <div class="g-stat"><div class="num" id="qNum">1/7</div><div class="lbl">Question</div></div>
+        <div class="g-stat"><div class="num" id="streak">🔥 0</div><div class="lbl">Streak</div></div>
+      </div>
+    </div>
+    <div class="game-area">
+      <div class="question-card">
+        <div class="q-cat" id="qCat">UAE Heritage</div>
+        <div class="q-text" id="qText">Loading question...</div>
+      </div>
+      <div class="options-grid" id="optionsGrid"></div>
+      <div class="feedback" id="feedback"></div>
+      <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Next Question →</button>
+    </div>
+  </div>
+
+  <div class="section-label">UAE Cultural Heritage</div>
+  <h2 class="section-title" style="margin-bottom:30px;">Explore Emirati Traditions</h2>
+  <div class="culture-grid">
+    <div class="culture-card">
+      <img src="https://images.unsplash.com/photo-1576858574144-9ae1ebcf5ae5?w=500&q=80" alt="Falconry">
+      <div class="culture-overlay"><div class="culture-name">🦅 Falconry</div><div class="culture-desc">UNESCO Intangible Cultural Heritage — ancient Bedouin tradition</div></div>
+    </div>
+    <div class="culture-card">
+      <img src="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=500&q=80" alt="Dubai">
+      <div class="culture-overlay"><div class="culture-name">🏙️ Modern Dubai</div><div class="culture-desc">From pearl diving to global megacity in 50 years</div></div>
+    </div>
+    <div class="culture-card">
+      <img src="https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?w=500&q=80" alt="Desert">
+      <div class="culture-overlay"><div class="culture-name">🐪 Camel Culture</div><div class="culture-desc">Camels are a symbol of Emirati identity and heritage</div></div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>🎮 UAE Culture & Innovation Game — <a href="index.html">← Back to Hub</a> | Celebrating Emirati Heritage</p>
+</footer>
+
+<script>
+const questions = [
+  {cat:'UAE Heritage',text:'What traditional UAE sport involves birds of prey and is listed as UNESCO heritage?',options:['Camel Racing','Falconry','Pearl Diving','Dhow Sailing'],correct:1,fact:'Falconry has been practised in Arabia for over 2,000 years and is a UNESCO Intangible Cultural Heritage.'},
+  {cat:'UAE Architecture',text:'The Burj Khalifa in Dubai is the world\'s tallest building. How tall is it?',options:['601 metres','750 metres','828 metres','902 metres'],correct:2,fact:'At 828 metres (163 floors), the Burj Khalifa has held the world record since 2010.'},
+  {cat:'UAE Founding',text:'Who was the founding father and first President of the UAE?',options:['Sheikh Mohammed bin Rashid','Sheikh Zayed bin Sultan Al Nahyan','Sheikh Maktoum bin Rashid','Sheikh Khalifa bin Zayed'],correct:1,fact:'Sheikh Zayed bin Sultan Al Nahyan united the seven emirates and led the UAE from 1971 to 2004.'},
+  {cat:'UAE Innovation',text:'Which UAE city is home to Masdar City — one of the world\'s first carbon-neutral planned cities?',options:['Dubai','Sharjah','Abu Dhabi','Fujairah'],correct:2,fact:'Masdar City in Abu Dhabi is powered entirely by renewable energy and is a global model for sustainable urbanism.'},
+  {cat:'UAE Cuisine',text:'What is the national dish of the UAE, made of slow-cooked lamb on a bed of rice?',options:['Machboos','Harees','Luqaimat','Margoog'],correct:0,fact:'Machboos (also known as Kabsa) is a fragrant spiced rice and meat dish central to Emirati cuisine.'},
+  {cat:'UAE Culture',text:'What is the name of the traditional Emirati flowing garment worn by men?',options:['Keffiyeh','Thobe (Kandura)','Bisht','Ghutra'],correct:1,fact:'The Kandura (or Dishdasha/Thobe) is the traditional white robe worn by Emirati men, reflecting the region\'s culture and climate.'},
+  {cat:'UAE Space',text:'In 2021, the UAE became only the 5th nation to reach Mars with which spacecraft?',options:['Hope Probe','Amal Satellite','Falcon Mars 1','Emirates Explorer'],correct:0,fact:'The Hope Probe (Al-Amal) entered Mars orbit in February 2021, making the UAE the first Arab nation to reach Mars.'},
+];
+
+let current=0,score=0,streak=0,answered=false;
+
+function loadQuestion(){
+  const q=questions[current];
+  document.getElementById('qCat').textContent=q.cat;
+  document.getElementById('qText').textContent=q.text;
+  document.getElementById('qNum').textContent=(current+1)+'/'+questions.length;
+  document.getElementById('feedback').className='feedback';
+  document.getElementById('nextBtn').className='next-btn';
+  answered=false;
+  const grid=document.getElementById('optionsGrid');
+  grid.innerHTML='';
+  q.options.forEach((opt,i)=>{
+    const btn=document.createElement('button');
+    btn.className='opt-btn';
+    btn.textContent=opt;
+    btn.onclick=()=>selectAnswer(i,btn,q);
+    grid.appendChild(btn);
+  });
+}
+
+function selectAnswer(i,btn,q){
+  if(answered) return;
+  answered=true;
+  const btns=document.querySelectorAll('.opt-btn');
+  btns.forEach(b=>b.style.pointerEvents='none');
+  const fb=document.getElementById('feedback');
+  if(i===q.correct){
+    btn.classList.add('correct');
+    score+=10+(streak*2);
+    streak++;
+    fb.textContent='✅ Correct! +'+( 10+(streak-1)*2)+' points · '+q.fact;
+    fb.className='feedback correct show';
+  } else {
+    btn.classList.add('wrong');
+    btns[q.correct].classList.add('correct');
+    streak=0;
+    fb.textContent='❌ Not quite! · '+q.fact;
+    fb.className='feedback wrong show';
+  }
+  document.getElementById('scoreDisplay').textContent=score;
+  document.getElementById('streak').textContent='🔥 '+streak;
+  if(current<questions.length-1){
+    document.getElementById('nextBtn').className='next-btn show';
+  } else {
+    document.getElementById('nextBtn').textContent='🏆 See Results';
+    document.getElementById('nextBtn').className='next-btn show';
+    document.getElementById('nextBtn').onclick=showResults;
+  }
+}
+
+function nextQuestion(){
+  current++;
+  loadQuestion();
+}
+
+function showResults(){
+  const pct=Math.round((score/(questions.length*12))*100);
+  document.querySelector('.game-area').innerHTML=`
+    <div style="text-align:center;padding:20px;">
+      <div style="font-size:4rem;margin-bottom:16px;">🏆</div>
+      <div style="font-family:'Playfair Display',serif;font-size:2.5rem;color:var(--gold);margin-bottom:8px;">${score} Points</div>
+      <div style="color:rgba(255,255,255,0.7);font-size:1rem;margin-bottom:28px;">You answered ${questions.length} questions about UAE culture!</div>
+      <div style="background:rgba(201,168,76,0.15);border:1px solid rgba(201,168,76,0.3);border-radius:16px;padding:20px;margin-bottom:24px;">
+        <div style="color:var(--gold);font-size:1.1rem;font-weight:600;">
+          ${score>=80 ? '🌟 UAE Culture Expert! Excellent knowledge!' : score>=50 ? '👍 Good effort! Keep exploring UAE heritage.' : '📚 Keep learning about the amazing UAE!'}
+        </div>
+      </div>
+      <button onclick="location.reload()" style="background:var(--gold);color:var(--navy);border:none;border-radius:12px;padding:14px 36px;font-size:0.95rem;font-weight:700;cursor:pointer;">🔄 Play Again</button>
+    </div>
+  `;
+}
+
+loadQuestion();
+</script>
+</body>
+</html>

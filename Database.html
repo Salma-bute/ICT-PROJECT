@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>School Database — UAE Smart Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#0a1628;--deep-blue:#1a3a6e;--mid-blue:#2563a8;--sky:#60a5d4;--cream:#f8f6f1;--white:#ffffff;--gold:#c9a84c;--teal:#0d9488;--teal-light:#f0fdfa;--text:#1e2d3d;--text-light:#6b7f94;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);}
+  nav{position:fixed;top:0;width:100%;z-index:1000;background:rgba(10,22,40,0.95);backdrop-filter:blur(12px);padding:0 40px;display:flex;align-items:center;justify-content:space-between;height:70px;border-bottom:1px solid rgba(96,165,212,0.2);}
+  .nav-logo{font-family:'Playfair Display',serif;font-size:1.4rem;color:#fff;}.nav-logo span{color:var(--gold);}
+  .nav-links{display:flex;gap:6px;flex-wrap:wrap;}
+  .nav-links a{color:rgba(255,255,255,0.8);text-decoration:none;font-size:0.82rem;font-weight:500;padding:8px 12px;border-radius:8px;transition:all 0.2s;}
+  .nav-links a:hover,.nav-links a.active{background:var(--mid-blue);color:#fff;}
+
+  .hero{background:linear-gradient(135deg,#012d29,#0d5c54,#0a3a6e);padding:140px 40px 80px;text-align:center;position:relative;overflow:hidden;}
+  .hero::before{content:'';position:absolute;inset:0;background:url('https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=1200&q=80') center/cover;opacity:0.1;}
+  .hero .badge{display:inline-block;background:rgba(13,148,136,0.2);border:1px solid rgba(13,148,136,0.4);border-radius:30px;padding:8px 20px;font-size:0.78rem;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:#2dd4bf;margin-bottom:24px;position:relative;}
+  .hero h1{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,3.8rem);color:#fff;line-height:1.15;position:relative;}
+  .hero h1 em{color:#2dd4bf;font-style:italic;}
+  .hero p{color:rgba(255,255,255,0.7);font-size:1.05rem;margin-top:16px;position:relative;}
+
+  .content{max-width:1100px;margin:0 auto;padding:80px 40px;}
+  .section-label{font-size:0.75rem;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--teal);margin-bottom:12px;}
+  .section-title{font-family:'Playfair Display',serif;font-size:2.2rem;color:var(--navy);margin-bottom:14px;}
+
+  /* DB TABLE DEMO */
+  .db-demo{background:var(--white);border-radius:20px;overflow:hidden;border:1px solid rgba(10,22,40,0.08);box-shadow:0 4px 24px rgba(10,22,40,0.08);margin-bottom:60px;}
+  .db-toolbar{background:var(--navy);padding:16px 24px;display:flex;align-items:center;gap:12px;}
+  .db-dot{width:10px;height:10px;border-radius:50%;}
+  .db-dot.r{background:#ff5f56;}.db-dot.y{background:#ffbd2e;}.db-dot.g{background:#27c93f;}
+  .db-toolbar span{color:rgba(255,255,255,0.5);font-size:0.78rem;margin-left:8px;}
+  table{width:100%;border-collapse:collapse;}
+  thead{background:var(--teal-light);}
+  th{padding:14px 20px;text-align:left;font-size:0.78rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--teal);border-bottom:2px solid rgba(13,148,136,0.2);}
+  td{padding:13px 20px;font-size:0.87rem;color:var(--text);border-bottom:1px solid rgba(10,22,40,0.05);}
+  tr:hover td{background:var(--teal-light);}
+  .badge-pill{display:inline-block;padding:3px 12px;border-radius:20px;font-size:0.72rem;font-weight:600;}
+  .grade-a{background:#dcfce7;color:#16a34a;}
+  .grade-b{background:#dbeafe;color:#1d4ed8;}
+  .grade-c{background:#fef9c3;color:#ca8a04;}
+  .present{background:#dcfce7;color:#16a34a;}
+  .absent{background:#fff1f2;color:#dc2626;}
+
+  .modules-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-bottom:60px;}
+  .module{background:var(--white);border-radius:16px;padding:24px;text-align:center;border:1px solid rgba(10,22,40,0.08);transition:all 0.2s;}
+  .module:hover{border-color:var(--teal);transform:translateY(-4px);}
+  .module .m-icon{font-size:2.2rem;margin-bottom:12px;}
+  .module h4{font-size:0.95rem;font-weight:700;color:var(--navy);margin-bottom:6px;}
+  .module p{font-size:0.8rem;color:var(--text-light);}
+
+  footer{background:var(--navy);border-top:1px solid rgba(255,255,255,0.08);padding:40px;text-align:center;color:rgba(255,255,255,0.4);font-size:0.85rem;}
+  footer a{color:var(--sky);text-decoration:none;}
+  @media(max-width:768px){.modules-grid{grid-template-columns:1fr 1fr;}.nav-links{display:none;}.db-demo{overflow-x:auto;}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-logo">UAE <span>Smart</span> Hub</div>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="food-waste.html">🥗 Food Waste</a>
+    <a href="tourism.html">🏙️ Tourism</a>
+    <a href="cybersecurity.html">🔐 Cyber Safety</a>
+    <a href="database.html" class="active">🗄️ School DB</a>
+    <a href="traffic.html">🚗 Traffic AI</a>
+    <a href="recycling.html">♻️ Recycling</a>
+    <a href="culture.html">🎮 Culture</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="badge">🗄️ Education Tech</div>
+  <h1>UAE School<br><em>Database</em> System</h1>
+  <p>A comprehensive digital management platform for UAE schools — students, grades, attendance, and staff</p>
+</div>
+
+<div class="content">
+  <div class="section-label">System Modules</div>
+  <h2 class="section-title">What's Included</h2>
+  <div class="modules-grid" style="margin-top:30px;">
+    <div class="module"><div class="m-icon">👨‍🎓</div><h4>Student Records</h4><p>Complete student profiles, enrollment history, and academic records</p></div>
+    <div class="module"><div class="m-icon">📊</div><h4>Grade Management</h4><p>Auto-calculated GPA, report cards, and curriculum tracking per MoE standards</p></div>
+    <div class="module"><div class="m-icon">📅</div><h4>Attendance</h4><p>Daily attendance with QR-code scanning, parent notifications, and analytics</p></div>
+    <div class="module"><div class="m-icon">👩‍🏫</div><h4>Staff Portal</h4><p>Teacher assignments, schedules, performance reviews, and payroll integration</p></div>
+    <div class="module"><div class="m-icon">📱</div><h4>Parent App</h4><p>Real-time access to grades, attendance, homework, and school announcements</p></div>
+    <div class="module"><div class="m-icon">📈</div><h4>Analytics</h4><p>School-wide performance dashboards aligned with UAE KHDA requirements</p></div>
+    <div class="module"><div class="m-icon">🔒</div><h4>Data Security</h4><p>UAE PDPL compliant data protection with role-based access control</p></div>
+    <div class="module"><div class="m-icon">🌐</div><h4>Multi-Language</h4><p>Full Arabic and English interface supporting UAE's bilingual education</p></div>
+  </div>
+
+  <div class="section-label">Live Demo</div>
+  <h2 class="section-title" style="margin-bottom:30px;">Student Records Database</h2>
+
+  <div class="db-demo">
+    <div class="db-toolbar">
+      <div class="db-dot r"></div><div class="db-dot y"></div><div class="db-dot g"></div>
+      <span>students_db > grade_10A > all_records</span>
+    </div>
+    <div style="overflow-x:auto;">
+    <table>
+      <thead>
+        <tr>
+          <th>Student ID</th>
+          <th>Name</th>
+          <th>Grade</th>
+          <th>GPA</th>
+          <th>Attendance</th>
+          <th>Status</th>
+          <th>Emirate</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>#UAE-10001</td><td>Ahmed Al Mansoori</td><td>10A</td><td><span class="badge-pill grade-a">A+ · 3.9</span></td><td>98%</td><td><span class="badge-pill present">Present</span></td><td>Dubai</td></tr>
+        <tr><td>#UAE-10002</td><td>Fatima Al Hashmi</td><td>10A</td><td><span class="badge-pill grade-a">A · 3.7</span></td><td>95%</td><td><span class="badge-pill present">Present</span></td><td>Abu Dhabi</td></tr>
+        <tr><td>#UAE-10003</td><td>Mohammed Al Zaabi</td><td>10A</td><td><span class="badge-pill grade-b">B+ · 3.3</span></td><td>88%</td><td><span class="badge-pill absent">Absent</span></td><td>Sharjah</td></tr>
+        <tr><td>#UAE-10004</td><td>Mariam Al Rashidi</td><td>10A</td><td><span class="badge-pill grade-a">A+ · 4.0</span></td><td>100%</td><td><span class="badge-pill present">Present</span></td><td>Ajman</td></tr>
+        <tr><td>#UAE-10005</td><td>Khalid Al Nuaimi</td><td>10A</td><td><span class="badge-pill grade-c">C+ · 2.8</span></td><td>76%</td><td><span class="badge-pill present">Present</span></td><td>Ras Al Khaimah</td></tr>
+        <tr><td>#UAE-10006</td><td>Sara Al Marzooqi</td><td>10A</td><td><span class="badge-pill grade-b">B · 3.1</span></td><td>92%</td><td><span class="badge-pill present">Present</span></td><td>Fujairah</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>🗄️ UAE School Database System — <a href="index.html">← Back to Hub</a> | Aligned with UAE MoE Standards</p>
+</footer>
+</body>
+</html>

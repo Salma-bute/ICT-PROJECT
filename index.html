@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UAE Smart Living Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0a1628;
+    --deep-blue: #1a3a6e;
+    --mid-blue: #2563a8;
+    --sky: #60a5d4;
+    --cream: #f8f6f1;
+    --white: #ffffff;
+    --gold: #c9a84c;
+    --mint: #e8f5f0;
+    --sand: #f5efe6;
+    --text: #1e2d3d;
+    --text-light: #6b7f94;
+  }
+ 
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+ 
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+ 
+  /* NAV */
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 1000;
+    background: rgba(10,22,40,0.95);
+    backdrop-filter: blur(12px);
+    padding: 0 40px;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 70px;
+    border-bottom: 1px solid rgba(96,165,212,0.2);
+  }
+ 
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    color: var(--white);
+    letter-spacing: 0.5px;
+  }
+ 
+  .nav-logo span { color: var(--gold); }
+ 
+  .nav-links { display: flex; gap: 6px; flex-wrap: wrap; }
+ 
+  .nav-links a {
+    color: rgba(255,255,255,0.8);
+    text-decoration: none;
+    font-size: 0.82rem;
+    font-weight: 500;
+    padding: 8px 12px;
+    border-radius: 8px;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+ 
+  .nav-links a:hover, .nav-links a.active {
+    background: var(--mid-blue);
+    color: var(--white);
+  }
+ 
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    background: linear-gradient(135deg, var(--navy) 0%, var(--deep-blue) 50%, #1e4d8c 100%);
+    display: flex; align-items: center; justify-content: center;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    padding-top: 70px;
+  }
+ 
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: url('https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=1600&q=80') center/cover;
+    opacity: 0.15;
+  }
+ 
+  .hero-orbs {
+    position: absolute; inset: 0; pointer-events: none;
+  }
+ 
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    animation: float 8s ease-in-out infinite;
+  }
+ 
+  .orb-1 { width: 400px; height: 400px; background: rgba(37,99,168,0.3); top: -100px; left: -100px; }
+  .orb-2 { width: 300px; height: 300px; background: rgba(201,168,76,0.15); bottom: 0; right: -50px; animation-delay: 3s; }
+  .orb-3 { width: 200px; height: 200px; background: rgba(96,165,212,0.2); top: 50%; left: 50%; animation-delay: 5s; }
+ 
+  @keyframes float {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-30px) scale(1.05); }
+  }
+ 
+  .hero-content { position: relative; z-index: 1; max-width: 800px; padding: 40px 20px; }
+ 
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(201,168,76,0.15);
+    border: 1px solid rgba(201,168,76,0.4);
+    border-radius: 30px;
+    padding: 8px 20px;
+    font-size: 0.8rem;
+    color: var(--gold);
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 28px;
+    animation: fadeUp 0.8s ease both;
+  }
+ 
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    color: var(--white);
+    line-height: 1.15;
+    margin-bottom: 24px;
+    animation: fadeUp 0.8s ease 0.1s both;
+  }
+ 
+  .hero h1 em { color: var(--gold); font-style: italic; }
+ 
+  .hero p {
+    color: rgba(255,255,255,0.75);
+    font-size: 1.1rem;
+    line-height: 1.7;
+    margin-bottom: 40px;
+    animation: fadeUp 0.8s ease 0.2s both;
+  }
+ 
+  .hero-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    animation: fadeUp 0.8s ease 0.3s both;
+  }
+ 
+  .hero-card {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 16px;
+    padding: 20px 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-decoration: none;
+    display: block;
+  }
+ 
+  .hero-card:hover {
+    background: rgba(37,99,168,0.3);
+    border-color: var(--sky);
+    transform: translateY(-4px);
+  }
+ 
+  .hero-card .icon { font-size: 2rem; margin-bottom: 10px; }
+ 
+  .hero-card .label {
+    color: var(--white);
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+ 
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+ 
+  /* SECTIONS */
+  .section {
+    padding: 100px 40px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+ 
+  .section-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--mid-blue);
+    margin-bottom: 12px;
+  }
+ 
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    color: var(--navy);
+    line-height: 1.2;
+    margin-bottom: 16px;
+  }
+ 
+  .section-sub {
+    color: var(--text-light);
+    font-size: 1.05rem;
+    line-height: 1.7;
+    max-width: 600px;
+    margin-bottom: 60px;
+  }
+ 
+  /* PROJECT CARDS GRID */
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 28px;
+  }
+ 
+  .project-card {
+    background: var(--white);
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid rgba(10,22,40,0.08);
+    box-shadow: 0 4px 24px rgba(10,22,40,0.06);
+    transition: all 0.35s;
+    text-decoration: none;
+    display: block;
+    color: inherit;
+  }
+ 
+  .project-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 60px rgba(10,22,40,0.14);
+    border-color: var(--sky);
+  }
+ 
+  .card-image {
+    height: 220px;
+    background: var(--deep-blue);
+    position: relative;
+    overflow: hidden;
+  }
+ 
+  .card-image img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s;
+  }
+ 
+  .project-card:hover .card-image img { transform: scale(1.08); }
+ 
+  .card-tag {
+    position: absolute; top: 16px; left: 16px;
+    background: var(--navy);
+    color: var(--white);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 20px;
+  }
+ 
+  .card-body { padding: 28px; }
+ 
+  .card-body h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    color: var(--navy);
+    margin-bottom: 10px;
+  }
+ 
+  .card-body p {
+    color: var(--text-light);
+    font-size: 0.9rem;
+    line-height: 1.6;
+    margin-bottom: 20px;
+  }
+ 
+  .card-cta {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--mid-blue);
+    transition: gap 0.2s;
+  }
+ 
+  .project-card:hover .card-cta { gap: 12px; }
+ 
+  /* STATS BAND */
+  .stats-band {
+    background: var(--navy);
+    padding: 70px 40px;
+    text-align: center;
+  }
+ 
+  .stats-inner {
+    max-width: 1000px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 40px;
+  }
+ 
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem;
+    color: var(--gold);
+    font-weight: 700;
+  }
+ 
+  .stat-lbl {
+    color: rgba(255,255,255,0.6);
+    font-size: 0.85rem;
+    margin-top: 6px;
+  }
+ 
+  /* FOOTER */
+  footer {
+    background: var(--navy);
+    border-top: 1px solid rgba(255,255,255,0.08);
+    padding: 40px;
+    text-align: center;
+    color: rgba(255,255,255,0.4);
+    font-size: 0.85rem;
+  }
+ 
+  footer span { color: var(--gold); }
+ 
+  @media (max-width: 768px) {
+    nav { padding: 0 20px; }
+    .nav-links { display: none; }
+    .hero-cards { grid-template-columns: 1fr 1fr; }
+    .section { padding: 60px 20px; }
+    .stats-inner { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+ 
+<nav>
+  <div class="nav-logo">UAE <span>Smart</span> Hub</div>
+  <div class="nav-links">
+    <a href="index.html" class="active">Home</a>
+    <a href="food-waste.html">🥗 Food Waste</a>
+    <a href="tourism.html">🏙️ Tourism</a>
+    <a href="cybersecurity.html">🔐 Cyber Safety</a>
+    <a href="database.html">🗄️ School DB</a>
+    <a href="traffic.html">🚗 Traffic AI</a>
+    <a href="recycling.html">♻️ Recycling</a>
+    <a href="culture.html">🎮 Culture</a>
+  </div>
+</nav>
+ 
+<section class="hero">
+  <div class="hero-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-badge">🇦🇪 Built for the UAE</div>
+    <h1>Shaping a <em>Smarter,</em><br>Greener UAE</h1>
+    <p>Eight innovative digital solutions addressing food waste, tourism, cybersecurity, education, AI traffic, sustainability, and cultural preservation across the Emirates.</p>
+    <div class="hero-cards">
+      <a href="food-waste.html" class="hero-card">
+        <div class="icon">🥗</div>
+        <div class="label">Food Waste App</div>
+      </a>
+      <a href="tourism.html" class="hero-card">
+        <div class="icon">🏙️</div>
+        <div class="label">UAE Tourism</div>
+      </a>
+      <a href="cybersecurity.html" class="hero-card">
+        <div class="icon">🔐</div>
+        <div class="label">Cyber Safety</div>
+      </a>
+      <a href="database.html" class="hero-card">
+        <div class="icon">🗄️</div>
+        <div class="label">School Database</div>
+      </a>
+      <a href="traffic.html" class="hero-card">
+        <div class="icon">🚗</div>
+        <div class="label">AI Traffic</div>
+      </a>
+      <a href="recycling.html" class="hero-card">
+        <div class="icon">♻️</div>
+        <div class="label">Smart Recycling</div>
+      </a>
+    </div>
+  </div>
+</section>
+ 
+<div class="stats-band">
+  <div class="stats-inner">
+    <div>
+      <div class="stat-num">7</div>
+      <div class="stat-lbl">Emirates Covered</div>
+    </div>
+    <div>
+      <div class="stat-num">8</div>
+      <div class="stat-lbl">Digital Projects</div>
+    </div>
+    <div>
+      <div class="stat-num">2031</div>
+      <div class="stat-lbl">Vision Aligned</div>
+    </div>
+    <div>
+      <div class="stat-num">∞</div>
+      <div class="stat-lbl">Impact Potential</div>
+    </div>
+  </div>
+</div>
+ 
+<div class="section">
+  <div class="section-label">Our Projects</div>
+  <h2 class="section-title">Explore All<br>UAE Initiatives</h2>
+  <p class="section-sub">From AI-powered recycling cameras to cultural digital games — click any project to dive in.</p>
+ 
+  <div class="projects-grid">
+    <a href="food-waste.html" class="project-card">
+      <div class="card-image">
+        <img src="https://images.unsplash.com/photo-1498837167922-ddd27525d352?w=600&q=80" alt="Food Waste">
+        <div class="card-tag">Health & Sustainability</div>
+      </div>
+      <div class="card-body">
+        <h3>Smart Food Waste App</h3>
+        <p>Helping UAE households track, manage, and reduce food waste with AI-powered meal planning and smart fridge alerts.</p>
+        <div class="card-cta">Explore Project →</div>
+      </div>
+    </a>
+ 
+    <a href="tourism.html" class="project-card">
+      <div class="card-image">
+        <img src="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=600&q=80" alt="Tourism">
+        <div class="card-tag">Tourism & Culture</div>
+      </div>
+      <div class="card-body">
+        <h3>UAE Tourism Portal</h3>
+        <p>Showcasing the Emirates' breathtaking landscapes, hidden gems, and world-class attractions to global visitors.</p>
+        <div class="card-cta">Explore Project →</div>
+      </div>
+    </a>
+ 
+    <a href="cybersecurity.html" class="project-card">
+      <div class="card-image">
+        <img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=600&q=80" alt="Cybersecurity">
+        <div class="card-tag">Education & Safety</div>
+      </div>
+      <div class="card-body">
+        <h3>Cybersecurity Awareness</h3>
+        <p>Interactive learning platform educating UAE students on digital safety, threats, and best practices online.</p>
+        <div class="card-cta">Explore Project →</div>
+      </div>
+    </a>
+ 
+    <a href="database.html" class="project-card">
+      <div class="card-image">
+        <img src="https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=600&q=80" alt="School Database">
+        <div class="card-tag">Education</div>
+      </div>
+      <div class="card-body">
+        <h3>UAE School Database</h3>
+        <p>A comprehensive digital management system for UAE schools — students, grades, attendance, and staff records.</p>
+        <div class="card-cta">Explore Project →</div>
+      </div>
+    </a>
+ 
+    <a href="traffic.html" class="project-card">
+      <div class="card-image">
+        <img src="https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=600&q=80" alt="Traffic AI">
+        <div class="card-tag">Smart City</div>
+      </div>
+      <div class="card-body">
+        <h3>AI Traffic & Parking</h3>
+        <p>Machine learning solution to optimize traffic flow and predict parking availability across Dubai and Sharjah.</p>
+        <div class="card-cta">Explore Project →</div>
+      </div>
+    </a>
+ 
+    <a href="recycling.html" class="project-card">
+      <div class="card-image">
+        <img src="https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?w=600&q=80" alt="Recycling">
+        <div class="card-tag">Environment</div>
+      </div>
+      <div class="card-body">
+        <h3>AI Recycling Camera</h3>
+        <p>Point your camera at any object and get instant AI-powered recycling tips and environmental impact data.</p>
+        <div class="card-cta">Try the Camera →</div>
+      </div>
+    </a>
+ 
+    <a href="culture.html" class="project-card">
+      <div class="card-image">
+        <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=80" alt="Culture Game">
+        <div class="card-tag">Culture & Innovation</div>
+      </div>
+      <div class="card-body">
+        <h3>UAE Culture Game</h3>
+        <p>An immersive digital experience celebrating Emirati traditions, landmarks, and innovation through interactive storytelling.</p>
+        <div class="card-cta">Play Now →</div>
+      </div>
+    </a>
+  </div>
+</div>
+ 
+<footer>
+  <p>🇦🇪 UAE Smart Living Hub &mdash; Aligned with <span>UAE Vision 2031</span> &amp; Net Zero 2050</p>
+  <p style="margin-top:8px;">Building a smarter, greener, more connected Emirates.</p>
+</footer>
+ 
+</body>
+</html>

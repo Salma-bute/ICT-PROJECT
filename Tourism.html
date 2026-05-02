@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UAE Tourism — UAE Smart Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#0a1628;--deep-blue:#1a3a6e;--mid-blue:#2563a8;--sky:#60a5d4;--cream:#f8f6f1;--white:#ffffff;--gold:#c9a84c;--text:#1e2d3d;--text-light:#6b7f94;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);}
+  nav{position:fixed;top:0;width:100%;z-index:1000;background:rgba(10,22,40,0.95);backdrop-filter:blur(12px);padding:0 40px;display:flex;align-items:center;justify-content:space-between;height:70px;border-bottom:1px solid rgba(96,165,212,0.2);}
+  .nav-logo{font-family:'Playfair Display',serif;font-size:1.4rem;color:#fff;}
+  .nav-logo span{color:var(--gold);}
+  .nav-links{display:flex;gap:6px;flex-wrap:wrap;}
+  .nav-links a{color:rgba(255,255,255,0.8);text-decoration:none;font-size:0.82rem;font-weight:500;padding:8px 12px;border-radius:8px;transition:all 0.2s;}
+  .nav-links a:hover,.nav-links a.active{background:var(--mid-blue);color:#fff;}
+
+  .hero{min-height:90vh;background:linear-gradient(135deg,var(--navy),var(--deep-blue));display:flex;align-items:flex-end;position:relative;overflow:hidden;padding-top:70px;}
+  .hero-bg{position:absolute;inset:0;background:url('https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=1400&q=80') center/cover;opacity:0.4;}
+  .hero-gradient{position:absolute;bottom:0;left:0;right:0;height:60%;background:linear-gradient(transparent,rgba(10,22,40,0.95));}
+  .hero-content{position:relative;padding:60px 60px;max-width:700px;}
+  .hero-content .badge{display:inline-block;background:rgba(201,168,76,0.2);border:1px solid rgba(201,168,76,0.5);border-radius:30px;padding:8px 20px;font-size:0.78rem;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:20px;}
+  .hero-content h1{font-family:'Playfair Display',serif;font-size:clamp(2.5rem,5vw,4rem);color:#fff;line-height:1.1;margin-bottom:16px;}
+  .hero-content h1 em{color:var(--gold);font-style:italic;}
+  .hero-content p{color:rgba(255,255,255,0.75);font-size:1.05rem;line-height:1.7;max-width:550px;}
+
+  .content{max-width:1200px;margin:0 auto;padding:80px 40px;}
+
+  .section-label{font-size:0.75rem;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--mid-blue);margin-bottom:12px;}
+  .section-title{font-family:'Playfair Display',serif;font-size:clamp(2rem,4vw,2.8rem);color:var(--navy);line-height:1.2;margin-bottom:14px;}
+  .section-sub{color:var(--text-light);font-size:1rem;line-height:1.7;margin-bottom:50px;}
+
+  .destinations{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-bottom:80px;}
+  .dest-card{border-radius:20px;overflow:hidden;position:relative;height:320px;cursor:pointer;transition:transform 0.4s;}
+  .dest-card:hover{transform:scale(1.03);}
+  .dest-card img{width:100%;height:100%;object-fit:cover;transition:transform 0.5s;}
+  .dest-card:hover img{transform:scale(1.08);}
+  .dest-overlay{position:absolute;inset:0;background:linear-gradient(transparent 40%,rgba(10,22,40,0.9));display:flex;flex-direction:column;justify-content:flex-end;padding:24px;}
+  .dest-name{color:#fff;font-family:'Playfair Display',serif;font-size:1.4rem;}
+  .dest-city{color:rgba(255,255,255,0.65);font-size:0.83rem;margin-top:4px;}
+  .dest-tag{position:absolute;top:16px;right:16px;background:var(--gold);color:var(--navy);font-size:0.7rem;font-weight:700;padding:5px 12px;border-radius:20px;letter-spacing:0.5px;}
+
+  .highlights{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;margin-bottom:80px;}
+  .highlight-img{border-radius:24px;overflow:hidden;height:450px;}
+  .highlight-img img{width:100%;height:100%;object-fit:cover;}
+  .highlight-info h2{font-family:'Playfair Display',serif;font-size:2rem;color:var(--navy);margin-bottom:16px;line-height:1.2;}
+  .highlight-info p{color:var(--text-light);font-size:0.95rem;line-height:1.8;margin-bottom:24px;}
+  .fact-list{display:flex;flex-direction:column;gap:12px;}
+  .fact-item{display:flex;gap:14px;align-items:flex-start;padding:14px;background:var(--white);border-radius:12px;border:1px solid rgba(10,22,40,0.07);}
+  .fact-item .f-icon{font-size:1.5rem;flex-shrink:0;}
+  .fact-item .f-text{font-size:0.87rem;color:var(--text);line-height:1.5;}
+  .fact-item .f-text strong{color:var(--navy);display:block;}
+
+  .emirate-tabs{display:flex;gap:12px;margin-bottom:32px;flex-wrap:wrap;}
+  .etab{padding:10px 22px;border-radius:30px;border:1.5px solid rgba(10,22,40,0.15);background:var(--white);cursor:pointer;font-size:0.85rem;font-weight:500;transition:all 0.2s;}
+  .etab.active,.etab:hover{background:var(--deep-blue);color:#fff;border-color:var(--deep-blue);}
+
+  footer{background:var(--navy);border-top:1px solid rgba(255,255,255,0.08);padding:40px;text-align:center;color:rgba(255,255,255,0.4);font-size:0.85rem;}
+  footer a{color:var(--sky);text-decoration:none;}
+  @media(max-width:768px){.destinations,.highlights{grid-template-columns:1fr;}.nav-links{display:none;}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-logo">UAE <span>Smart</span> Hub</div>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="food-waste.html">🥗 Food Waste</a>
+    <a href="tourism.html" class="active">🏙️ Tourism</a>
+    <a href="cybersecurity.html">🔐 Cyber Safety</a>
+    <a href="database.html">🗄️ School DB</a>
+    <a href="traffic.html">🚗 Traffic AI</a>
+    <a href="recycling.html">♻️ Recycling</a>
+    <a href="culture.html">🎮 Culture</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-gradient"></div>
+  <div class="hero-content">
+    <div class="badge">🏙️ UAE Tourism</div>
+    <h1>Discover the<br><em>Heart</em> of the Emirates</h1>
+    <p>From the golden sands of the Rub' al Khali to the gleaming spires of Dubai — the UAE offers an experience like no other on Earth.</p>
+  </div>
+</div>
+
+<div class="content">
+  <div class="section-label">Top Destinations</div>
+  <h2 class="section-title">Iconic UAE Landmarks</h2>
+  <p class="section-sub">Seven emirates, endless wonders — here are the must-visit highlights.</p>
+
+  <div class="destinations">
+    <div class="dest-card">
+      <img src="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=600&q=80" alt="Burj Khalifa">
+      <div class="dest-tag">DUBAI</div>
+      <div class="dest-overlay">
+        <div class="dest-name">Burj Khalifa</div>
+        <div class="dest-city">World's Tallest Building · 828m</div>
+      </div>
+    </div>
+    <div class="dest-card">
+      <img src="https://images.unsplash.com/photo-1575373757-a3fbf4b85aae?w=600&q=80" alt="Sheikh Zayed Mosque">
+      <div class="dest-tag">ABU DHABI</div>
+      <div class="dest-overlay">
+        <div class="dest-name">Sheikh Zayed Mosque</div>
+        <div class="dest-city">One of the world's largest mosques</div>
+      </div>
+    </div>
+    <div class="dest-card">
+      <img src="https://images.unsplash.com/photo-1518684079-3c830dcef090?w=600&q=80" alt="Dubai Creek">
+      <div class="dest-tag">OLD DUBAI</div>
+      <div class="dest-overlay">
+        <div class="dest-name">Al Fahidi & Dubai Creek</div>
+        <div class="dest-city">Historic soul of the city</div>
+      </div>
+    </div>
+    <div class="dest-card">
+      <img src="https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?w=600&q=80" alt="Desert Safari">
+      <div class="dest-tag">EXPERIENCE</div>
+      <div class="dest-overlay">
+        <div class="dest-name">Desert Safari</div>
+        <div class="dest-city">Dune bashing · Camel rides · Stargazing</div>
+      </div>
+    </div>
+    <div class="dest-card">
+      <img src="https://images.unsplash.com/photo-1570168007204-dfb528c6958f?w=600&q=80" alt="Fujairah">
+      <div class="dest-tag">FUJAIRAH</div>
+      <div class="dest-overlay">
+        <div class="dest-name">Fujairah Coastline</div>
+        <div class="dest-city">Pristine beaches · Snorkelling · Forts</div>
+      </div>
+    </div>
+    <div class="dest-card">
+      <img src="https://images.unsplash.com/photo-1617178098682-fdefa1f96090?w=600&q=80" alt="Louvre Abu Dhabi">
+      <div class="dest-tag">CULTURE</div>
+      <div class="dest-overlay">
+        <div class="dest-name">Louvre Abu Dhabi</div>
+        <div class="dest-city">World-class art under a spectacular dome</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="highlights">
+    <div class="highlight-img">
+      <img src="https://images.unsplash.com/photo-1546412414-8035e1776c9a?w=700&q=80" alt="UAE Culture">
+    </div>
+    <div class="highlight-info">
+      <div class="section-label">Why Visit the UAE</div>
+      <h2>A Land of Culture,<br>Innovation & Wonder</h2>
+      <p>The UAE masterfully blends ancient Bedouin traditions with futuristic innovation. Explore souks and skyscrapers, mosques and museums, deserts and coastlines — all within a single day.</p>
+      <div class="fact-list">
+        <div class="fact-item"><div class="f-icon">✈️</div><div class="f-text"><strong>Global Connectivity</strong>Dubai International Airport — world's busiest for international travel</div></div>
+        <div class="fact-item"><div class="f-icon">🌡️</div><div class="f-text"><strong>Best Time to Visit</strong>October to April — perfect weather with temperatures 20–30°C</div></div>
+        <div class="fact-item"><div class="f-icon">🛡️</div><div class="f-text"><strong>Safe & Welcoming</strong>UAE ranks among the world's safest countries for tourists</div></div>
+        <div class="fact-item"><div class="f-icon">🍽️</div><div class="f-text"><strong>World Cuisine</strong>200+ nationalities call UAE home — unmatched culinary diversity</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label">Explore by Emirate</div>
+  <h2 class="section-title">All 7 Emirates</h2>
+  <div class="emirate-tabs">
+    <div class="etab active">🏙️ Dubai</div>
+    <div class="etab">🕌 Abu Dhabi</div>
+    <div class="etab">🏭 Sharjah</div>
+    <div class="etab">🏔️ Ras Al Khaimah</div>
+    <div class="etab">🌊 Fujairah</div>
+    <div class="etab">🌴 Ajman</div>
+    <div class="etab">🏖️ Umm Al Quwain</div>
+  </div>
+  <p style="color:var(--text-light);font-size:0.95rem;line-height:1.7;max-width:700px;"><strong style="color:var(--navy);">Dubai</strong> is the UAE's most visited emirate, known for record-breaking architecture, luxury shopping, and world-class entertainment. From the Burj Khalifa to Palm Jumeirah, every corner is designed to astonish.</p>
+</div>
+
+<footer>
+  <p>🏙️ UAE Tourism Portal — <a href="index.html">← Back to Hub</a> | Promoting UAE's global cultural heritage</p>
+</footer>
+</body>
+</html>

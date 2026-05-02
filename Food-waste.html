@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Food Waste App — UAE Smart Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy:#0a1628;--deep-blue:#1a3a6e;--mid-blue:#2563a8;--sky:#60a5d4;
+    --cream:#f8f6f1;--white:#ffffff;--gold:#c9a84c;--orange:#e07b39;
+    --orange-light:#fff4ec;--text:#1e2d3d;--text-light:#6b7f94;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);}
+
+  nav{position:fixed;top:0;width:100%;z-index:1000;background:rgba(10,22,40,0.95);backdrop-filter:blur(12px);padding:0 40px;display:flex;align-items:center;justify-content:space-between;height:70px;border-bottom:1px solid rgba(96,165,212,0.2);}
+  .nav-logo{font-family:'Playfair Display',serif;font-size:1.4rem;color:#fff;}
+  .nav-logo span{color:var(--gold);}
+  .nav-links{display:flex;gap:6px;flex-wrap:wrap;}
+  .nav-links a{color:rgba(255,255,255,0.8);text-decoration:none;font-size:0.82rem;font-weight:500;padding:8px 12px;border-radius:8px;transition:all 0.2s;}
+  .nav-links a:hover,.nav-links a.active{background:var(--mid-blue);color:#fff;}
+
+  .hero{background:linear-gradient(135deg,#2d1200,#7c3100,#5a2500);padding:140px 40px 80px;text-align:center;position:relative;overflow:hidden;}
+  .hero::before{content:'';position:absolute;inset:0;background:url('https://images.unsplash.com/photo-1498837167922-ddd27525d352?w=1200&q=80') center/cover;opacity:0.12;}
+  .hero .badge{display:inline-block;background:rgba(224,123,57,0.2);border:1px solid rgba(224,123,57,0.4);border-radius:30px;padding:8px 20px;font-size:0.78rem;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:#fb923c;margin-bottom:24px;position:relative;}
+  .hero h1{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,3.8rem);color:#fff;line-height:1.15;position:relative;}
+  .hero h1 em{color:#fb923c;font-style:italic;}
+  .hero p{color:rgba(255,255,255,0.7);font-size:1.05rem;margin-top:16px;position:relative;}
+
+  .content{max-width:1100px;margin:0 auto;padding:80px 40px;}
+
+  .features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-bottom:80px;}
+  .feat-card{background:var(--white);border-radius:20px;padding:32px;border:1px solid rgba(10,22,40,0.08);box-shadow:0 4px 20px rgba(10,22,40,0.06);transition:all 0.3s;}
+  .feat-card:hover{transform:translateY(-6px);box-shadow:0 16px 40px rgba(10,22,40,0.12);border-color:var(--orange);}
+  .feat-icon{font-size:2.5rem;margin-bottom:16px;}
+  .feat-card h3{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--navy);margin-bottom:10px;}
+  .feat-card p{color:var(--text-light);font-size:0.88rem;line-height:1.6;}
+
+  /* fridge tracker */
+  .fridge-section{background:var(--white);border-radius:24px;padding:40px;border:1px solid rgba(10,22,40,0.08);margin-bottom:60px;}
+  .fridge-section h2{font-family:'Playfair Display',serif;font-size:1.8rem;color:var(--navy);margin-bottom:8px;}
+  .fridge-section p{color:var(--text-light);margin-bottom:28px;}
+  .fridge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;}
+  .food-item{border-radius:14px;padding:16px;display:flex;align-items:center;gap:12px;border:1.5px solid transparent;transition:all 0.2s;}
+  .food-item.fresh{background:#f0fdf4;border-color:#86efac;}
+  .food-item.soon{background:#fffbeb;border-color:#fbbf24;}
+  .food-item.expiring{background:#fff1f2;border-color:#fca5a5;}
+  .food-icon{font-size:1.8rem;}
+  .food-info{}
+  .food-name{font-weight:600;font-size:0.9rem;color:var(--navy);}
+  .food-exp{font-size:0.77rem;margin-top:2px;}
+  .food-item.fresh .food-exp{color:#16a34a;}
+  .food-item.soon .food-exp{color:#d97706;}
+  .food-item.expiring .food-exp{color:#dc2626;}
+
+  /* recipes */
+  .recipe-section{background:linear-gradient(135deg,var(--deep-blue),var(--mid-blue));border-radius:24px;padding:40px;color:#fff;margin-bottom:60px;}
+  .recipe-section h2{font-family:'Playfair Display',serif;font-size:1.8rem;margin-bottom:8px;}
+  .recipe-section>p{opacity:0.75;margin-bottom:28px;}
+  .recipe-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+  .recipe-card{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.15);border-radius:16px;padding:22px;transition:all 0.2s;}
+  .recipe-card:hover{background:rgba(255,255,255,0.18);transform:translateY(-3px);}
+  .recipe-card .r-icon{font-size:2rem;margin-bottom:12px;}
+  .recipe-card h4{font-size:1rem;font-weight:600;margin-bottom:8px;}
+  .recipe-card p{font-size:0.82rem;opacity:0.75;line-height:1.5;}
+  .recipe-tag{display:inline-block;background:rgba(201,168,76,0.25);border:1px solid rgba(201,168,76,0.4);color:var(--gold);font-size:0.72rem;padding:3px 10px;border-radius:20px;margin-top:12px;}
+
+  /* stats */
+  .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-bottom:60px;}
+  .stat-box{background:var(--white);border-radius:16px;padding:28px;text-align:center;border:1px solid rgba(10,22,40,0.08);}
+  .stat-box .num{font-family:'Playfair Display',serif;font-size:2.4rem;color:var(--orange);font-weight:700;}
+  .stat-box .lbl{color:var(--text-light);font-size:0.82rem;margin-top:6px;}
+
+  footer{background:var(--navy);border-top:1px solid rgba(255,255,255,0.08);padding:40px;text-align:center;color:rgba(255,255,255,0.4);font-size:0.85rem;}
+  footer a{color:var(--sky);text-decoration:none;}
+  @media(max-width:768px){.features-grid,.recipe-cards,.stats-row{grid-template-columns:1fr 1fr;}.nav-links{display:none;}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-logo">UAE <span>Smart</span> Hub</div>
+<div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="food-waste.html" class="active">🥗 Food Waste</a>
+    <a href="Tourism.html">🏙️ Tourism</a>
+    <a href="Cybersecurity.html">🔐 Cyber Safety</a>
+    <a href="database.html">🗄️ School DB</a>
+    <a href="Traffic.html">🚗 Traffic AI</a>
+    <a href="Recycling.html">♻️ Recycling</a>
+    <a href="Culture.html">🎮 Culture</a>
+</div>
+</nav>
+
+<div class="hero">
+  <div class="badge">🥗 Smart Food App</div>
+  <h1>Reduce Food Waste in<br>UAE <em>Households</em></h1>
+  <p>Smart tracking, AI meal planning, and expiry alerts to cut UAE food waste by 40%</p>
+</div>
+
+<div class="content">
+  <div class="stats-row">
+    <div class="stat-box"><div class="num">3.3M</div><div class="lbl">Tonnes wasted yearly in UAE</div></div>
+    <div class="stat-box"><div class="num">AED 800</div><div class="lbl">Average household waste/month</div></div>
+    <div class="stat-box"><div class="num">40%</div><div class="lbl">Reduction our app achieves</div></div>
+    <div class="stat-box"><div class="num">2050</div><div class="lbl">UAE Net Zero target we support</div></div>
+  </div>
+
+  <div class="features-grid">
+    <div class="feat-card"><div class="feat-icon">📱</div><h3>Smart Fridge Tracker</h3><p>Scan barcodes or take photos to log food items. Get automatic expiry date reminders before food goes bad.</p></div>
+    <div class="feat-card"><div class="feat-icon">🤖</div><h3>AI Meal Planner</h3><p>Enter what's in your fridge and our AI generates delicious recipes using ingredients before they expire.</p></div>
+    <div class="feat-card"><div class="feat-icon">🛒</div><h3>Smart Shopping List</h3><p>Auto-generates grocery lists based on what you actually need — prevents over-buying impulse purchases.</p></div>
+    <div class="feat-card"><div class="feat-icon">📊</div><h3>Waste Analytics</h3><p>Visualise your waste patterns weekly and monthly. See your CO₂ savings and money saved in real-time.</p></div>
+    <div class="feat-card"><div class="feat-icon">🤝</div><h3>Community Sharing</h3><p>Share surplus food with neighbours via the in-app map. Connect with UAE food banks and donation drives.</p></div>
+    <div class="feat-card"><div class="feat-icon">🏆</div><h3>Green Rewards</h3><p>Earn points for reducing waste and redeem at UAE partner stores. Compete on neighbourhood leaderboards.</p></div>
+  </div>
+
+  <div class="fridge-section">
+    <h2>🧊 Smart Fridge Dashboard</h2>
+    <p>See your food inventory at a glance — colour-coded by expiry</p>
+    <div class="fridge-grid">
+      <div class="food-item fresh"><div class="food-icon">🥛</div><div class="food-info"><div class="food-name">Fresh Milk</div><div class="food-exp">✅ Expires in 5 days</div></div></div>
+      <div class="food-item soon"><div class="food-icon">🍅</div><div class="food-info"><div class="food-name">Tomatoes</div><div class="food-exp">⚠️ Use in 2 days</div></div></div>
+      <div class="food-item expiring"><div class="food-icon">🥬</div><div class="food-info"><div class="food-name">Lettuce</div><div class="food-exp">🔴 Use TODAY!</div></div></div>
+      <div class="food-item fresh"><div class="food-icon">🧀</div><div class="food-info"><div class="food-name">Cheese</div><div class="food-exp">✅ Expires in 10 days</div></div></div>
+      <div class="food-item soon"><div class="food-icon">🥚</div><div class="food-info"><div class="food-name">Eggs (×6)</div><div class="food-exp">⚠️ Use in 3 days</div></div></div>
+      <div class="food-item fresh"><div class="food-icon">🍎</div><div class="food-info"><div class="food-name">Apples</div><div class="food-exp">✅ Expires in 7 days</div></div></div>
+      <div class="food-item expiring"><div class="food-icon">🫐</div><div class="food-info"><div class="food-name">Blueberries</div><div class="food-exp">🔴 Use TODAY!</div></div></div>
+      <div class="food-item fresh"><div class="food-icon">🥕</div><div class="food-info"><div class="food-name">Carrots</div><div class="food-exp">✅ Expires in 12 days</div></div></div>
+    </div>
+  </div>
+
+  <div class="recipe-section">
+    <h2>🍳 AI Recipe Suggestions</h2>
+    <p>Based on your expiring items — lettuce, tomatoes & eggs — here are your recipes:</p>
+    <div class="recipe-cards">
+      <div class="recipe-card"><div class="r-icon">🥗</div><h4>Fresh Garden Salad</h4><p>Uses lettuce, tomatoes, and seasonal UAE herbs. Ready in 10 minutes — zero waste.</p><div class="recipe-tag">10 min · Easy</div></div>
+      <div class="recipe-card"><div class="r-icon">🍳</div><h4>Shakshuka</h4><p>A classic Middle Eastern dish — eggs poached in spiced tomato sauce. Perfect for breakfast or lunch.</p><div class="recipe-tag">20 min · Medium</div></div>
+      <div class="recipe-card"><div class="r-icon">🥙</div><h4>Egg & Veggie Wrap</h4><p>Scrambled eggs, fresh lettuce, and tomatoes in a warm wrap. Simple and filling family meal.</p><div class="recipe-tag">15 min · Easy</div></div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>🥗 Smart Food Waste App — <a href="index.html">← Back to Hub</a> | Supporting UAE Vision 2031</p>
+</footer>
+</body>
+</html>
